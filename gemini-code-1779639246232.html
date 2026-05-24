@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>हॉटेल श्री स्वामी समर्थ - Membership Core</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Framework Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px 0;
+        }
+
+        /* Perspective Engine Switcher */
+        .perspective-header {
+            width: 100%;
+            max-width: 480px;
+            background: #0f172a;
+            padding: 6px;
+            border-radius: 12px;
+            display: flex;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .perspective-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #94a3b8;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .perspective-btn.active {
+            background: #ff9800;
+            color: #fff;
+        }
+
+        /* Mobile Shell Emulation Containment */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 85vh;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 6px solid #1e293b;
+        }
+
+        /* Header Layout */
+        .top-bar {
+            padding: 12px 16px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-circle {
+            width: 36px;
+            height: 36px;
+            background-color: #fff3e0;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ffe0b2;
+        }
+
+        .icon-circle i {
+            font-size: 1.1rem;
+            color: #ff9800;
+        }
+
+        .header-title-text h2 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .header-title-text span {
+            font-size: 0.7rem;
+            color: #64748b;
+            display: block;
+        }
+
+        /* Content Hub */
+        .screen-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 85px;
+            background-color: #f8fafc;
+        }
+
+        .dashboard-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 14px;
+        }
+
+        /* Box Layout Units */
+        .box {
+            background-color: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+            border: 1px solid #e2e8f0;
+        }
+
+        .box h3 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 6px;
+        }
+
+        /* Field Lists Data Structures */
+        .login-details {
+            font-size: 0.85rem;
+            list-style: none;
+        }
+
+        .login-details li {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 6px;
+        }
+
+        .login-details li font {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .login-details span {
+            color: #334155;
+            font-weight: 700;
+        }
+
+        /* Selector Tiers */
+        .package-selector {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .pkg-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            color: #475569;
+        }
+
+        .pkg-btn.active {
+            border-color: #ff9800;
+            background-color: #fff8e1;
+            color: #b7791f;
+        }
+
+        /* Buttons Styling Engine */
+        .btn-book {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #ff9800;
+            box-shadow: 0 4px 6px rgba(255,152,0,0.15);
+        }
+        .btn-book:hover { background-color: #e65100; }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+            box-shadow: none;
+            margin-top: 6px;
+        }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+
+        .btn-renew {
+            background-color: #10b981;
+            box-shadow: 0 4px 6px rgba(16,185,129,0.2);
+        }
+        .btn-renew:hover { background-color: #059669; }
+
+        /* Calendar Grid Engine */
+        #calendar {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .calendar-header {
+            background-color: #1e293b;
+            color: white;
+            padding: 10px 16px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            padding: 8px;
+            gap: 6px;
+        }
+
+        .calendar-day-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .calendar-date {
+            aspect-ratio: 1;
+            background-color: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            position: relative;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+        }
+        .calendar-date.today { background-color: #ff9800 !important; color: #fff !important; }
+        .calendar-date.active-range { background-color: #fff8e1; color: #b7791f; }
+        .calendar-date.selected { border: 2px solid #ff9800 !important; }
+        .calendar-date.has-day::after { content: ''; width: 6px; height: 6px; background: #10b981; border-radius: 50%; position: absolute; top: 4px; right: 4px; }
+        .calendar-date.has-night::before { content: ''; width: 6px; height: 6px; background: #3b82f6; border-radius: 50%; position: absolute; bottom: 4px; left: 4px; }
+
+        .toggle-container {
+            display: flex;
+            justify-content: space-around;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .switch-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+
+        /* Counter Metrics Badges */
+        .token-info-list {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8fafc;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .info-pill { text-align: center; flex: 1; }
+        .token-label { font-size: 0.65rem; color: #64748b; text-transform: uppercase; font-weight: 700; }
+        .token-number { font-size: 1.1rem; font-weight: 800; color: #1e293b; }
+        .info-pill.highlight .token-number { color: #ff9800; }
+        .info-pill.danger .token-number { color: #ef4444; }
+
+        /* Tables */
+        .monitor-table-wrapper { overflow-x: auto; margin-top: 6px; }
+        .monitor-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+        .monitor-table th { background-color: #f1f5f9; color: #475569; padding: 10px 8px; font-weight: 700; border-bottom: 2px solid #cbd5e1; }
+        .monitor-table td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        
+        .status-badge { padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .action-badge { padding: 4px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: bold; cursor: pointer; border: none; }
+        .badge-edit { background: #e0f2fe; color: #0369a1; }
+
+        /* Modals and Forms Overlay */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15,23,42,0.6); display: flex; justify-content: center;
+            align-items: center; z-index: 100; display: none; opacity: 0; transition: opacity 0.2s ease;
+        }
+        .modal-box { background: white; padding: 20px; border-radius: 16px; width: 92%; max-height: 82vh; overflow-y: auto; }
+        .modal-box h3 { margin-bottom: 14px; font-size: 1.15rem; color: #0f172a; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;}
+
+        .form-group { margin-bottom: 12px; text-align: left; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; }
+        .form-group input.fixed-field { background-color: #f1f5f9; color: #64748b; cursor: not-allowed; }
+        
+        .lock-notice { background-color: #fffaf0; color: #dd6b20; padding: 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; margin-bottom: 12px; border: 1px solid #fbd38d; display: flex; align-items: center; gap: 6px; }
+        .danger-notice { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; padding: 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px; text-align: center; }
+        .success-notice { background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px; text-align: center; }
+
+        /* Bottom Nav Tab Dock */
+        .bottom-nav {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 72px;
+            background-color: #ffffff; border-top: 1px solid #e2e8f0;
+            display: flex; justify-content: space-around; align-items: center; z-index: 10;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; color: #64748b; font-size: 0.7rem; font-weight: 700; }
+        .bottom-nav .icon-circle { width: 34px; height: 34px; margin-bottom: 2px; background: transparent; border: none; }
+        .bottom-nav .icon-circle i { color: #64748b; font-size: 1.1rem; }
+        .bottom-nav .nav-item.active, .bottom-nav .nav-item.active i { color: #ff9800; }
+        .bottom-nav .nav-item.qr-item { margin-top: -14px; }
+        .nav-item.qr-item .icon-circle { width: 46px; height: 46px; background: #ff9800; border-radius: 50%; }
+        .nav-item.qr-item i { color: #fff; }
+
+        .btn-reset { background: none; border: none; color: #ef4444; font-size: 0.75rem; cursor: pointer; font-weight: 700; }
+        .user-tag { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; color: #475569;}
+    </style>
+</head>
+<body>
+
+    <div class="perspective-header">
+        <button id="view-user-btn" class="perspective-btn active" onclick="setViewPerspective('user')">
+            <i class="fas fa-user"></i> Customer App View
+        </button>
+        <button id="view-admin-btn" class="perspective-btn" onclick="setViewPerspective('admin')">
+            <i class="fas fa-user-shield"></i> Admin Control Panel
+        </button>
+    </div>
+
+    <div class="app-container">
+        <div id="appModal" class="modal-overlay">
+            <div class="modal-box" id="modalContainerSlot"></div>
+        </div>
+
+        <header class="top-bar">
+            <div class="bar-item">
+                <div class="icon-circle"><i class="fas fa-utensils"></i></div>
+                <div class="header-title-text">
+                    <h2 id="app-scope-title">हॉटेल श्री स्वामी समर्थ</h2>
+                    <span id="app-scope-subtitle">Customer Meal Planner Panel</span>
+                </div>
+            </div>
+            <button class="btn-reset" onclick="triggerSystemReset()"><i class="fas fa-undo"></i> Reset</button>
+        </header>
+
+        <div class="screen-content">
+            
+            <div id="viewport-customer-flow" class="dashboard-flow">
+                
+                <div id="tab-dashboard" class="dashboard-flow" style="padding:0;">
+                    
+                    <div id="membershipRenewalAlert" class="success-notice" style="display:none;">
+                        <i class="fas fa-sparkles"></i> <strong>New Membership Booking Available!</strong><br>
+                        <span style="font-size:0.7rem; display:block; margin-bottom:4px;">You have 1 or 0 tokens left. You can book your next subscription plan now.</span>
+                        <button class="btn-book btn-renew" style="margin-top:4px; padding:6px; font-size:0.8rem;" onclick="triggerInstantMembershipRenewalForm()">
+                            <i class="fas fa-plus-circle"></i> Book New Membership Plan
+                        </button>
+                    </div>
+
+                    <section class="box">
+                        <h3>Membership Account <span class="user-tag" id="badge-active-user">Testing Acc</span></h3>
+                        <ul class="login-details">
+                            <li><font>Full Name:</font> <span id="lbl-name">John Doe</span></li>
+                            <li><font>Mobile Line:</font> <span id="lbl-mob">9876543210</span></li>
+                            <li><font>Identity Aadhar:</font> <span id="lbl-aadhar">1234-5678-9012</span></li>
+                        </ul>
+                        
+                        <div style="margin-top: 12px;">
+                            <span class="info-title" style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase;">Membership Validity & Tier:</span>
+                            <div style="background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0; font-size:0.78rem; margin:6px 0; display:flex; justify-content:space-between;">
+                                <div><i class="fas fa-calendar-alt" style="color:#10b981;"></i> Start: <b id="lbl-start-date">May 24, 2026</b></div>
+                                <div><i class="fas fa-calendar-times" style="color:#ef4444;"></i> End: <b id="lbl-end-date">June 24, 2026</b></div>
+                            </div>
+                            <div class="package-selector">
+                                <button id="tier-30" class="pkg-btn active" onclick="changeSubscriptionBaseTier(30)">30 Meals Plan</button>
+                                <button id="tier-60" class="pkg-btn" onclick="changeSubscriptionBaseTier(60)">60 Meals Plan</button>
+                            </div>
+                        </div>
+
+                        <button class="btn-book" onclick="triggerProfileEditModal('user')">
+                            <i class="fas fa-user-edit"></i> Modify Membership Details
+                        </button>
+                    </section>
+
+                    <section class="box">
+                        <h3>Meal Planner Calendar Matrix</h3>
+                        <div id="calendar">
+                            <div class="calendar-header">
+                                <span><i class="fas fa-chevron-left"></i></span>
+                                <span>May 2026</span>
+                                <span><i class="fas fa-chevron-right"></i></span>
+                            </div>
+                            <div class="calendar-grid" id="calendarGridMatrix">
+                                <div class="calendar-day-label">Su</div><div class="calendar-day-label">Mo</div><div class="calendar-day-label">Tu</div><div class="calendar-day-label">We</div><div class="calendar-day-label">Th</div><div class="calendar-day-label">Fr</div><div class="calendar-day-label">Sa</div>
+                                <div></div><div></div><div></div><div></div><div></div>
+                            </div>
+                        </div>
+
+                        <div id="calendarSelectionControls" style="display:none;" class="toggle-container">
+                            <span id="lblSelectedDate" style="font-size:0.8rem; font-weight:800;">Date:</span>
+                            <label class="switch-label" style="color: #10b981;">
+                                <input type="checkbox" id="chkDayShift" onchange="commitShiftToggleState('day')"> Day
+                            </label>
+                            <label class="switch-label" style="color: #3b82f6;">
+                                <input type="checkbox" id="chkNightShift" onchange="commitShiftToggleState('night')"> Night
+                            </label>
+                        </div>
+
+                        <div class="token-info-list" style="margin-top:12px;">
+                            <div class="info-pill highlight" id="pill-avail-box">
+                                <div id="txt-pending" class="token-number">1</div>
+                                <div class="token-label">Available</div>
+                            </div>
+                            <div class="info-pill">
+                                <div id="txt-used" class="token-number">29</div>
+                                <div class="token-label">Used</div>
+                            </div>
+                            <div class="info-pill">
+                                <div id="txt-total" class="token-number">30</div>
+                                <div class="token-label">Total Tier</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="tab-history" style="display: none; padding: 0;">
+                    <section class="box">
+                        <h3>History (Verification Logs)</h3>
+                        <p style="font-size:0.72rem; color:#64748b; margin-bottom:10px;">Audit logger timeline tracing physical or simulator terminal scan validations.</p>
+                        <div class="monitor-table-wrapper">
+                            <table class="monitor-table" id="tableCustomerLogs">
+                                <thead>
+                                    <tr>
+                                        <th>Scanned Timestamp Date</th>
+                                        <th>Redeemed Service</th>
+                                        <th>Verification State</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+
+            <div id="viewport-admin-flow" class="dashboard-flow" style="display: none;">
+                <section class="box">
+                    <h3>Administrative Directory Suite</h3>
+                    <div class="monitor-table-wrapper">
+                        <table class="monitor-table">
+                            <thead>
+                                <tr>
+                                    <th>Active Member</th>
+                                    <th>Token Balance Stats</th>
+                                    <th>Override Panel</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong id="adm-member-name">John Doe</strong><br><span style="font-size:0.68rem; color:#64748b;" id="adm-member-phone">9876543210</span></td>
+                                    <td>
+                                        Total Plan: <b id="adm-total-txt">30</b><br>
+                                        Available: <b id="adm-avail-txt">1</b>
+                                    </td>
+                                    <td>
+                                        <button class="action-badge badge-edit" onclick="triggerProfileEditModal('admin')"><i class="fas fa-user-cog"></i> Edit / Topup</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="box">
+                    <h3>Terminal Verification Scan Ledger</h3>
+                    <div class="monitor-table-wrapper">
+                        <table class="monitor-table" id="tableAdminGlobalLogs">
+                            <thead>
+                                <tr>
+                                    <th>Audit Event</th>
+                                    <th>Service Target</th>
+                                    <th>Status Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+
+        <footer class="bottom-nav" id="appFooterBarDock">
+            <div class="nav-item active" onclick="switchActiveTabScreen('dashboard', this)">
+                <div class="icon-circle"><i class="fas fa-th-large"></i></div>
+                <span>Home</span>
+            </div>
+            <div class="nav-item qr-item" onclick="triggerLiveQRScannerModal()">
+                <div class="icon-circle"><i class="fas fa-qrcode"></i></div>
+                <span>Scan</span>
+            </div>
+            <div class="nav-item" onclick="switchActiveTabScreen('history', this)">
+                <div class="icon-circle"><i class="fas fa-history"></i></div>
+                <span>History</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Data Structures State Vectors Mapping
+        // INITIAL DEMO SETUP STATE PRELOAD: Preloaded with 30 taken, 29 used, 1 available!
+        let memberAccount = JSON.parse(localStorage.getItem('membership_acc_v4')) || {
+            name: "John Doe",
+            mob: "9876543210",
+            aadhar: "1234-5678-9012",
+            totalTokens: 30,
+            usedTokens: 29,
+            startDate: "May 24, 2026",
+            endDate: "June 24, 2026",
+            historyLogs: [
+                { date: "May 24, 2026 12:30 PM", type: "Standard Thali Check-in Scan", status: "Verified" }
+            ]
+        };
+
+        let activeSelectedDateKey = null;
+
+        // Common DOM Hooks Setup Secure Vectors
+        const gridMatrixContainer = document.getElementById('calendarGridMatrix');
+        const selectionControlsDiv = document.getElementById('calendarSelectionControls');
+        const lblSelectedDateSpan = document.getElementById('lblSelectedDate');
+        const chkDay = document.getElementById('chkDayShift');
+        const chkNight = document.getElementById('chkNightShift');
+        const modalOverlay = document.getElementById('appModal');
+        const modalSlot = document.getElementById('modalContainerSlot');
+
+        function initializeAppEngine() {
+            renderDynamicCalendarGrids();
+            synchronizeStateMetricsEngine();
+        }
+
+        function calculateValidityDates(totalPlan) {
+            let daysToAdd = totalPlan === 30 ? 30 : 60;
+            return {
+                start: "May 24, 2026",
+                end: daysToAdd === 30 ? "June 24, 2026" : "July 24, 2026"
+            };
+        }
+
+        function changeSubscriptionBaseTier(size) {
+            memberAccount.totalTokens = size;
+            let dates = calculateValidityDates(size);
+            memberAccount.startDate = dates.start;
+            memberAccount.endDate = dates.end;
+            synchronizeStateMetricsEngine();
+        }
+
+        function synchronizeStateMetricsEngine() {
+            let total = memberAccount.totalTokens;
+            let used = memberAccount.usedTokens;
+            let available = total - used;
+            if (available < 0) { available = 0; used = total; }
+
+            // Write state traces securely to persistent engine
+            localStorage.setItem('membership_acc_v4', JSON.stringify(memberAccount));
+
+            // Populate view elements fields labels
+            document.getElementById('lbl-name').textContent = memberAccount.name;
+            document.getElementById('lbl-mob').textContent = memberAccount.mob;
+            document.getElementById('lbl-aadhar').textContent = memberAccount.aadhar;
+            document.getElementById('lbl-start-date').textContent = memberAccount.startDate;
+            document.getElementById('lbl-end-date').textContent = memberAccount.endDate;
+            document.getElementById('badge-active-user').textContent = memberAccount.name;
+
+            document.getElementById('txt-pending').textContent = available;
+            document.getElementById('txt-used').textContent = used;
+            document.getElementById('txt-total').textContent = total;
+
+            // BUSINESS LOGIC: IF AVAILABLE TOKENS IS 0 OR 1 -> SHOW BOOKING RENEWAL BUTTON AVAILABLE
+            const renewalAlertElement = document.getElementById('membershipRenewalAlert');
+            const pillAvailBox = document.getElementById('pill-avail-box');
+            if (available === 0 || available === 1) {
+                renewalAlertElement.style.display = 'block';
+                if (available === 0) {
+                    pillAvailBox.className = "info-pill danger";
+                } else {
+                    pillAvailBox.className = "info-pill highlight";
+                }
+            } else {
+                renewalAlertElement.style.display = 'none';
+                pillAvailBox.className = "info-pill highlight";
+            }
+
+            // Sync Tier Package Selector layout highlights classes definitions
+            document.getElementById('tier-30').className = total === 30 ? 'pkg-btn active' : 'pkg-btn';
+            document.getElementById('tier-60').className = total === 60 ? 'pkg-btn active' : 'pkg-btn';
+
+            // Sync Admin Control Data View Panels
+            document.getElementById('adm-member-name').textContent = memberAccount.name;
+            document.getElementById('adm-member-phone').textContent = "Mob: " + memberAccount.mob;
+            document.getElementById('adm-total-txt').textContent = total;
+            document.getElementById('adm-avail-txt').textContent = available;
+
+            populateLogTablesBoundPorts();
+        }
+
+        function renderDynamicCalendarGrids() {
+            document.querySelectorAll('.calendar-date').forEach(el => el.remove());
+            for (let i = 1; i <= 31; i++) {
+                const dayTile = document.createElement('div');
+                dayTile.className = 'calendar-date';
+                dayTile.textContent = i;
+                dayTile.dataset.dayNum = i;
+
+                if(i === 24) dayTile.classList.add('today');
+                if(i >= 24) dayTile.classList.add('active-range');
+
+                dayTile.addEventListener('click', onCalendarTileSelect);
+                gridMatrixContainer.appendChild(dayTile);
+            }
+        }
+
+        function onCalendarTileSelect(e) {
+            document.querySelectorAll('.calendar-date').forEach(tile => tile.classList.remove('selected'));
+            e.currentTarget.classList.add('selected');
+
+            activeSelectedDateKey = parseInt(e.currentTarget.dataset.dayNum);
+            lblSelectedDateSpan.textContent = `May ${activeSelectedDateKey}:`;
+            selectionControlsDiv.style.display = 'flex';
+
+            let cell = e.currentTarget;
+            chkDay.checked = cell.classList.contains('has-day');
+            chkNight.checked = cell.classList.contains('has-night');
+        }
+
+        function commitShiftToggleState(mode) {
+            if(!activeSelectedDateKey) return;
+            const tile = document.querySelector(`.calendar-date[data-dayNum="${activeSelectedDateKey}"]`);
+            if(!tile) return;
+
+            if(mode === 'day') {
+                if(chkDay.checked) tile.classList.add('has-day');
+                else tile.classList.remove('has-day');
+            }
+            if(mode === 'night') {
+                if(chkNight.checked) tile.classList.add('has-night');
+                else tile.classList.remove('has-night');
+            }
+        }
+
+        /* LIVE BARCODE / QR SCAN TRANSACTION SIMULATOR */
+        function triggerLiveQRScannerModal() {
+            let available = memberAccount.totalTokens - memberAccount.usedTokens;
+            
+            if (available <= 0) {
+                modalSlot.innerHTML = `
+                    <div style="text-align:center; padding:10px;">
+                        <i class="fas fa-times-circle" style="font-size:3.5rem; color:#ef4444; margin-bottom:12px;"></i>
+                        <h3>Scan Terminated</h3>
+                        <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px;">Available balance is 0. Please book a new membership renewal plan below to proceed.</p>
+                        <button class="btn-book btn-renew" onclick="closeAppModalPort(); triggerInstantMembershipRenewalForm();">Book New Membership Plan</button>
+                    </div>
+                `;
+                openAppModalPort();
+                return;
+            }
+
+            modalSlot.innerHTML = `
+                <div style="text-align:center; padding:10px;">
+                    <i class="fas fa-qrcode" style="font-size:3.5rem; color:#ff9800; margin-bottom:12px;"></i>
+                    <h3>Verification Scanner Terminal</h3>
+                    <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">Processing membership validation check swipe trace matrix...</p>
+                    
+                    <div style="background:#f8fafc; padding:12px; border-radius:10px; text-align:left; font-size:0.75rem; border:1px solid #e2e8f0; font-family:monospace; margin-bottom:14px;">
+                        Member Identity: ${memberAccount.name}<br>
+                        Tokens Redeemed Already: ${memberAccount.usedTokens}<br>
+                        Tokens Remaining Available: ${available}
+                    </div>
+
+                    <button class="btn-book" onclick="submitLiveMockScanSwipeTransaction()">
+                        <i class="fas fa-check-circle"></i> Authenticate Scan Ticket
+                    </button>
+                    <button class="btn-book btn-secondary" onclick="closeAppModalPort()">Cancel</button>
+                </div>
+            `;
+            openAppModalPort();
+        }
+
+        function submitLiveMockScanSwipeTransaction() {
+            // Increment the counter tracker vectors values dynamically
+            memberAccount.usedTokens += 1;
+            
+            let currentTimestampStr = "May 24, 2026 09:32 PM"; 
+            memberAccount.historyLogs.unshift({
+                date: currentTimestampStr,
+                type: "Counter Redemption Terminal Scan",
+                status: "Verified"
+            });
+
+            synchronizeStateMetricsEngine();
+
+            let remainingTokens = memberAccount.totalTokens - memberAccount.usedTokens;
+
+            modalSlot.innerHTML = `
+                <div style="text-align:center; padding:10px;">
+                    <i class="fas fa-check-circle" style="font-size:3.5rem; color:#10b981; margin-bottom:12px;"></i>
+                    <h3>Scan Success!</h3>
+                    <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">Ticket processed successfully into ledger records database configuration profiles.</p>
+                    <div style="background:#f0fdf4; color:#166534; padding:8px; border-radius:6px; font-size:0.72rem; font-weight:700; margin-bottom:12px;">
+                        Updated Used Count: ${memberAccount.usedTokens} | Remaining Balance: ${Math.max(0, remainingTokens)}
+                    </div>
+                    <button class="btn-book" onclick="closeAppModalPort()">Done</button>
+                </div>
+            `;
+        }
+
+        /* RE-NEW OR BOOK NEW MEMBERSHIP SUBSCRIPTION PROCEDURES FLOW */
+        function triggerInstantMembershipRenewalForm() {
+            modalSlot.innerHTML = `
+                <h3><i class="fas fa-sync" style="color:#10b981;"></i> Book New Membership Plan</h3>
+                <p style="font-size:0.8rem; color:#64748b; margin-bottom:12px;">Choose your next active billing cycle plan profile structure parameters.</p>
+                
+                <div class="form-group">
+                    <label>Select Renewal Plan Tier</label>
+                    <select id="renewSelectPlan" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.85rem; background: white;">
+                        <option value="30">30 Meals Package Plan</option>
+                        <option value="60">60 Meals Package Plan</option>
+                    </select>
+                </div>
+
+                <button class="btn-book btn-renew" onclick="commitMembershipRenewalRenewalOperation()">
+                    Activate Membership Plan Cycles
+                </button>
+                <button class="btn-book btn-secondary" onclick="closeAppModalPort()">Dismiss</button>
+            `;
+            openAppModalPort();
+        }
+
+        function commitMembershipRenewalRenewalOperation() {
+            let size = parseInt(document.getElementById('renewSelectPlan').value);
+            memberAccount.totalTokens = size;
+            memberAccount.usedTokens = 0; // Reset used logs allocation counters indexes instantly back to 0 on renewal
+            
+            let dates = calculateValidityDates(size);
+            memberAccount.startDate = dates.start;
+            memberAccount.endDate = dates.end;
+
+            memberAccount.historyLogs.unshift({
+                date: "May 24, 2026 09:32 PM",
+                type: `Booked New ${size} Meals Membership Plan`,
+                status: "Success"
+            });
+
+            synchronizeStateMetricsEngine();
+            closeAppModalPort();
+        }
+
+        /* FORM SUBMISSIONS AND GUARD SECURITY EDITS */
+        function triggerProfileEditModal(role) {
+            let isSessionActive = memberAccount.usedTokens > 0;
+            let shouldLock = (role === 'user') && isSessionActive;
+
+            modalSlot.innerHTML = `
+                <h3><i class="fas fa-id-card" style="color:#ff9800;"></i> Membership Form [${role.toUpperCase()}]</h3>
+                
+                ${shouldLock ? `
+                    <div class="lock-notice">
+                        <i class="fas fa-lock"></i>
+                        <span>Subscription session active. Core identity fields are locked. Name is modifiable.</span>
+                    </div>
+                ` : ''}
+
+                <form id="profileEditForm" onsubmit="commitProfileFormChanges(event, '${role}')">
+                    <div class="form-group">
+                        <label>Subscriber Full Name (Always Editable)</label>
+                        <input type="text" id="formInputName" value="${memberAccount.name}" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Contact Line Connection</label>
+                        <input type="tel" id="formInputMob" value="${memberAccount.mob}" required 
+                        ${shouldLock ? 'class="fixed-field" readonly' : ''} />
+                    </div>
+                    <div class="form-group">
+                        <label>Verified Identification Aadhar Number</label>
+                        <input type="text" id="formInputAadhar" value="${memberAccount.aadhar}" required 
+                        ${shouldLock ? 'class="fixed-field" readonly' : ''} />
+                    </div>
+
+                    ${role === 'admin' ? `
+                        <div class="form-group" style="border-top:1px solid #eee; padding-top:12px;">
+                            <label style="color:#e65100;">Admin Tool Override: Manually Override Used Tokens Counter</label>
+                            <input type="number" id="formInputUsedCount" value="${memberAccount.usedTokens}" min="0" max="${memberAccount.totalTokens}" required />
+                        </div>
+                    ` : ''}
+
+                    <button type="submit" class="btn-book">Apply Updates & Sync</button>
+                    <button type="button" class="btn-book btn-secondary" onclick="closeAppModalPort()">Cancel</button>
+                </form>
+            `;
+            openAppModalPort();
+        }
+
+        function commitProfileFormChanges(event, role) {
+            event.preventDefault();
+            memberAccount.name = document.getElementById('formInputName').value;
+            
+            const mobInp = document.getElementById('formInputMob');
+            const aadInp = document.getElementById('formInputAadhar');
+
+            if(mobInp && !mobInp.hasAttribute('readonly')) memberAccount.mob = mobInp.value;
+            if(aadInp && !aadInp.hasAttribute('readonly')) memberAccount.aadhar = aadInp.value;
+
+            if(role === 'admin') {
+                memberAccount.usedTokens = parseInt(document.getElementById('formInputUsedCount').value);
+            }
+
+            synchronizeStateMetricsEngine();
+            closeAppModalPort();
+        }
+
+        function populateLogTablesBoundPorts() {
+            const customerTable = document.querySelector('#tableCustomerLogs tbody');
+            const adminTable = document.querySelector('#tableAdminGlobalLogs tbody');
+
+            if(!customerTable || !adminTable) return;
+            customerTable.innerHTML = '';
+            adminTable.innerHTML = '';
+
+            memberAccount.historyLogs.forEach(log => {
+                let badgeClass = log.status === 'Verified' || log.status === 'Success' ? 'badge-green' : 'badge-red';
+                customerTable.innerHTML += `
+                    <tr>
+                        <td>${log.date}</td>
+                        <td><strong>${log.type}</strong></td>
+                        <td><span class="status-badge ${badgeClass}">${log.status}</span></td>
+                    </tr>
+                `;
+            });
+
+            memberAccount.historyLogs.forEach(log => {
+                adminTable.innerHTML += `
+                    <tr>
+                        <td><strong>${memberAccount.name}</strong><br><span style="font-size:0.65rem; color:#64748b;">${log.date}</span></td>
+                        <td><b style="color:#e65100;">${log.type}</b></td>
+                        <td><span class="status-badge badge-green">Logged</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        /* ROUTING CONTROLLER PERSPECTIVE PORTS */
+        function setViewPerspective(mode) {
+            document.getElementById('view-user-btn').classList.remove('active');
+            document.getElementById('view-admin-btn').classList.remove('active');
+            document.getElementById('viewport-customer-flow').style.display = 'none';
+            document.getElementById('viewport-admin-flow').style.display = 'none';
+            document.getElementById('appFooterBarDock').style.display = 'none';
+
+            if(mode === 'user') {
+                document.getElementById('view-user-btn').classList.add('active');
+                document.getElementById('viewport-customer-flow').style.display = 'flex';
+                document.getElementById('appFooterBarDock').style.display = 'flex';
+                document.getElementById('app-scope-title').textContent = "हॉटेल श्री स्वामी समर्थ";
+                switchActiveTabScreen('dashboard', document.querySelector('.bottom-nav .nav-item'));
+            } else {
+                document.getElementById('view-admin-btn').classList.add('active');
+                document.getElementById('viewport-admin-flow').style.display = 'flex';
+                document.getElementById('app-scope-title').textContent = "Admin Control Suite";
+                document.getElementById('app-scope-subtitle').textContent = "Terminal Operations Audit Tracker Overview";
+            }
+        }
+
+        function switchActiveTabScreen(id, el) {
+            document.getElementById('tab-dashboard').style.display = 'none';
+            document.getElementById('tab-history').style.display = 'none';
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(i => i.classList.remove('active'));
+
+            document.getElementById(`tab-${id}`).style.display = id === 'dashboard' ? 'flex' : 'block';
+            if(el) el.classList.add('active');
+
+            const subtitle = document.getElementById('app-scope-subtitle');
+            if(id === 'dashboard') subtitle.textContent = "Customer Meal Planner Panel";
+            if(id === 'history') subtitle.textContent = "History Logs Matrix";
+        }
+
+        function openAppModalPort() { modalOverlay.style.display = 'flex'; setTimeout(() => modalOverlay.style.opacity = '1', 50); }
+        function closeAppModalPort() { modalOverlay.style.opacity = '0'; setTimeout(() => modalOverlay.style.display = 'none', 200); }
+        function triggerSystemReset() { localStorage.clear(); location.reload(); }
+
+        // Trigger loading system engines
+        initializeAppEngine();
+    </script>
+</body>
+</html>
